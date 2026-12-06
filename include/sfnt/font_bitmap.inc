@@ -641,7 +641,7 @@ font_glyph_variant:
     jne 3f
     mov $9,%eax
     xor %edi,%edi
-    mov $8388608,%esi
+    mov $FONT_COLOR_CACHE_SIZE,%esi
     mov $3,%edx
     mov $0x22,%r10d
     mov $-1,%r8
@@ -652,7 +652,7 @@ font_glyph_variant:
     mov %rax,.Lb_cache_data(%rip)
 3:  mov .Lb_cache_used(%rip),%eax
     add .Lb_output_bytes(%rip),%eax
-    cmp $8388608,%eax
+    cmp $FONT_COLOR_CACHE_SIZE,%eax
     ja 31f
     cmpl $1024,.Lb_cache_count(%rip)
     jb 32f

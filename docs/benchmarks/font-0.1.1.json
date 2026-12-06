@@ -1,0 +1,3708 @@
+{
+  "schema": 1,
+  "status": "complete",
+  "baseline_commit": "f2a6625ab6f43349054937df584ee7c859401963",
+  "cpu_affinity": [
+    0
+  ],
+  "rounds": 9,
+  "compiler": "cc (GCC) 16.2.1 20260810",
+  "codec": {
+    "bytes": 21200,
+    "sha256": "50c4fde40709ee3197839db7166a1f30a3eda4d6525d9011dfd457afdc5077d7"
+  },
+  "sources": {
+    "baseline": {
+      "include/sfnt/font.inc": "8e7f0f80918d45cd84632c06ec71ad70e036bf6a4e99a7421a05572e31ff23bb",
+      "include/sfnt/font_bitmap.inc": "afe3a9c866af64a28241a4727feb5d2dec11593a2cfc88486a9f3d321d2876d8",
+      "include/sfnt/font_cff.inc": "9882bf6e8b01d59b6139622769ae96916689dc76a768a038348f17f6a977ec96",
+      "src/font.s": "7e9b7bbac15510d2985639a69c95c845ac18f24aab9776936ec11c7ec1fba923"
+    },
+    "current": {
+      "src/font.s": "69512840087f4c47971740410468e21b00be6f876cfd16d4df6fc283e028b6c3",
+      "include/sfnt/font.inc": "55493e01b842e7d97618bbca236c2d1d06f328071db6a21a5b6c6bae7ce6ad41",
+      "include/sfnt/font_bitmap.inc": "42577ebec18088af085fa3036f89e57d5dac2eb5ff3725529e94986aaec7c221",
+      "include/sfnt/font_cff.inc": "9882bf6e8b01d59b6139622769ae96916689dc76a768a038348f17f6a977ec96"
+    }
+  },
+  "libraries": {
+    "baseline": {
+      "bytes": 39928,
+      "sha256": "6dde2da86d9693627b8a6aac21c639bae1ddddc348bdc08245a4b9eceed2ea1a"
+    },
+    "current": {
+      "bytes": 39976,
+      "sha256": "bcb73f732da62c3dbbf0e1786baa26bd44e824ba53477294f3fe872033ffad98"
+    }
+  },
+  "fonts": {
+    "latin": {
+      "path": "DejaVuSansMono.ttf",
+      "bytes": 343140,
+      "sha256": "b5babc084554ebdd142fe099d8b7c573ff161738bca913723d3e84f5c3df1c78",
+      "index": 0,
+      "tables": [
+        "FFTM",
+        "GDEF",
+        "GPOS",
+        "GSUB",
+        "OS/2",
+        "cmap",
+        "cvt ",
+        "fpgm",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post",
+        "prep"
+      ],
+      "codepoints": [
+        "U+0041",
+        "U+004D",
+        "U+0057",
+        "U+006D",
+        "U+0030",
+        "U+0031",
+        "U+0032",
+        "U+0033",
+        "U+0034",
+        "U+0035",
+        "U+0036",
+        "U+0037",
+        "U+0038",
+        "U+0039",
+        "U+0040",
+        "U+0066",
+        "U+0069"
+      ],
+      "pixels": 20
+    },
+    "cjk": {
+      "path": "NotoSansCJK-Regular.ttc",
+      "bytes": 19484784,
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      "index": 0,
+      "tables": [
+        "BASE",
+        "CFF ",
+        "GDEF",
+        "GPOS",
+        "GSUB",
+        "OS/2",
+        "VORG",
+        "cmap",
+        "head",
+        "hhea",
+        "hmtx",
+        "maxp",
+        "name",
+        "post",
+        "vhea",
+        "vmtx"
+      ],
+      "codepoints": [
+        "U+4E2D",
+        "U+6587",
+        "U+7EC8",
+        "U+7AEF",
+        "U+5185",
+        "U+5B58",
+        "U+6D4B",
+        "U+8BD5",
+        "U+65E5",
+        "U+672C",
+        "U+8A9E"
+      ],
+      "pixels": 20
+    },
+    "emoji": {
+      "path": "NotoColorEmoji.ttf",
+      "bytes": 10730124,
+      "sha256": "15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44",
+      "index": 0,
+      "tables": [
+        "CBDT",
+        "CBLC",
+        "GSUB",
+        "OS/2",
+        "cmap",
+        "head",
+        "hhea",
+        "hmtx",
+        "maxp",
+        "name",
+        "post",
+        "vhea",
+        "vmtx"
+      ],
+      "codepoints": [
+        "U+1F600",
+        "U+1F680",
+        "U+1F30D",
+        "U+1F389"
+      ],
+      "pixels": 20
+    }
+  },
+  "cases": {
+    "latin": {
+      "status": "ok",
+      "samples": {
+        "baseline": [
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 125619,
+              "first_lookup": 101,
+              "first_raster": 16164,
+              "open_to_first_bitmap": 141884,
+              "uncached_raster_total": 805461,
+              "lookup_total": 26393989,
+              "cached_raster_total": 14101153
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 1,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 159674,
+              "first_lookup": 91,
+              "first_raster": 16046,
+              "open_to_first_bitmap": 175811,
+              "uncached_raster_total": 741475,
+              "lookup_total": 26543236,
+              "cached_raster_total": 14416006
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 2,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 143626,
+              "first_lookup": 107,
+              "first_raster": 15548,
+              "open_to_first_bitmap": 159281,
+              "uncached_raster_total": 818325,
+              "lookup_total": 26971457,
+              "cached_raster_total": 14438606
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 3,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 141493,
+              "first_lookup": 102,
+              "first_raster": 15578,
+              "open_to_first_bitmap": 157173,
+              "uncached_raster_total": 826764,
+              "lookup_total": 29246628,
+              "cached_raster_total": 14292162
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 4,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 164923,
+              "first_lookup": 183,
+              "first_raster": 16282,
+              "open_to_first_bitmap": 181388,
+              "uncached_raster_total": 796478,
+              "lookup_total": 26688923,
+              "cached_raster_total": 17636207
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 5,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 141115,
+              "first_lookup": 218,
+              "first_raster": 18881,
+              "open_to_first_bitmap": 160214,
+              "uncached_raster_total": 770851,
+              "lookup_total": 26716152,
+              "cached_raster_total": 13820435
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 6,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 477833,
+              "first_lookup": 182,
+              "first_raster": 14533,
+              "open_to_first_bitmap": 492548,
+              "uncached_raster_total": 1903562,
+              "lookup_total": 26981411,
+              "cached_raster_total": 14023666
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 7,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 155178,
+              "first_lookup": 102,
+              "first_raster": 16743,
+              "open_to_first_bitmap": 172023,
+              "uncached_raster_total": 922573,
+              "lookup_total": 30981021,
+              "cached_raster_total": 15358027
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 8,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 156012,
+              "first_lookup": 104,
+              "first_raster": 18142,
+              "open_to_first_bitmap": 174258,
+              "uncached_raster_total": 866899,
+              "lookup_total": 28170844,
+              "cached_raster_total": 18399128
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 9,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          }
+        ],
+        "current": [
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 142153,
+              "first_lookup": 96,
+              "first_raster": 16001,
+              "open_to_first_bitmap": 158250,
+              "uncached_raster_total": 856242,
+              "lookup_total": 11836132,
+              "cached_raster_total": 13047837
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 1,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 140879,
+              "first_lookup": 97,
+              "first_raster": 15419,
+              "open_to_first_bitmap": 156395,
+              "uncached_raster_total": 838558,
+              "lookup_total": 12402458,
+              "cached_raster_total": 15070129
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 2,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 148314,
+              "first_lookup": 282,
+              "first_raster": 17175,
+              "open_to_first_bitmap": 165771,
+              "uncached_raster_total": 874872,
+              "lookup_total": 12958891,
+              "cached_raster_total": 16146357
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 3,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 161636,
+              "first_lookup": 117,
+              "first_raster": 16627,
+              "open_to_first_bitmap": 178380,
+              "uncached_raster_total": 869598,
+              "lookup_total": 13145757,
+              "cached_raster_total": 14422690
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 4,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 138125,
+              "first_lookup": 110,
+              "first_raster": 15224,
+              "open_to_first_bitmap": 153459,
+              "uncached_raster_total": 752781,
+              "lookup_total": 12091245,
+              "cached_raster_total": 14583259
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 5,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 136738,
+              "first_lookup": 90,
+              "first_raster": 13862,
+              "open_to_first_bitmap": 150690,
+              "uncached_raster_total": 764454,
+              "lookup_total": 15246631,
+              "cached_raster_total": 14862722
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 6,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 127107,
+              "first_lookup": 94,
+              "first_raster": 15059,
+              "open_to_first_bitmap": 142260,
+              "uncached_raster_total": 789372,
+              "lookup_total": 12497524,
+              "cached_raster_total": 18321402
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 7,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 150610,
+              "first_lookup": 98,
+              "first_raster": 18327,
+              "open_to_first_bitmap": 169035,
+              "uncached_raster_total": 817958,
+              "lookup_total": 12324124,
+              "cached_raster_total": 14867972
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 8,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 149556,
+              "first_lookup": 101,
+              "first_raster": 16623,
+              "open_to_first_bitmap": 166280,
+              "uncached_raster_total": 915174,
+              "lookup_total": 13271038,
+              "cached_raster_total": 13964154
+            },
+            "calls": {
+              "uncached_raster": 136,
+              "lookup": 1700000,
+              "cached_raster": 1700000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                13,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 64100000,
+              "cached_raster_sum": 2840300000,
+              "uncached_raster_sum": 274063,
+              "glyph_ids": [
+                36,
+                48,
+                58,
+                80,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                35,
+                73,
+                76
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 9,
+            "pixel_capture_sha256": "6614ef3d153e8a995e9ae8a1d78499382d1a83a815498b28ba1d761d6e0e08e1",
+            "pixel_capture_bytes": 43927
+          }
+        ]
+      },
+      "raster_route": "A8_outline; this case does not exercise color bitmap decoding",
+      "summary": {
+        "font_open": {
+          "median_ns": {
+            "baseline": 155178,
+            "current": 142153
+          },
+          "range_ns": {
+            "baseline": [
+              125619,
+              477833
+            ],
+            "current": [
+              127107,
+              161636
+            ]
+          },
+          "current_over_baseline": 0.9160641328023302,
+          "paired_ratio_median": 0.9689827445700315
+        },
+        "first_lookup": {
+          "median_ns": {
+            "baseline": 104,
+            "current": 98
+          },
+          "range_ns": {
+            "baseline": [
+              91,
+              218
+            ],
+            "current": [
+              90,
+              282
+            ]
+          },
+          "current_over_baseline": 0.9423076923076923,
+          "paired_ratio_median": 0.9607843137254902
+        },
+        "first_raster": {
+          "median_ns": {
+            "baseline": 16164,
+            "current": 16001
+          },
+          "range_ns": {
+            "baseline": [
+              14533,
+              18881
+            ],
+            "current": [
+              13862,
+              18327
+            ]
+          },
+          "current_over_baseline": 0.9899158624102945,
+          "paired_ratio_median": 0.9899158624102945
+        },
+        "open_to_first_bitmap": {
+          "median_ns": {
+            "baseline": 172023,
+            "current": 158250
+          },
+          "range_ns": {
+            "baseline": [
+              141884,
+              492548
+            ],
+            "current": [
+              142260,
+              178380
+            ]
+          },
+          "current_over_baseline": 0.9199351249542213,
+          "paired_ratio_median": 0.9542173099656831
+        },
+        "uncached_raster_total": {
+          "median_ns": {
+            "baseline": 818325,
+            "current": 838558
+          },
+          "range_ns": {
+            "baseline": [
+              741475,
+              1903562
+            ],
+            "current": [
+              752781,
+              915174
+            ]
+          },
+          "current_over_baseline": 1.0247248953655332,
+          "paired_ratio_median": 1.0518092224625164,
+          "median_ns_per_call": {
+            "baseline": 6017.095588235294,
+            "current": 6165.867647058823
+          }
+        },
+        "lookup_total": {
+          "median_ns": {
+            "baseline": 26971457,
+            "current": 12497524
+          },
+          "range_ns": {
+            "baseline": [
+              26393989,
+              30981021
+            ],
+            "current": [
+              11836132,
+              15246631
+            ]
+          },
+          "current_over_baseline": 0.46336110058867047,
+          "paired_ratio_median": 0.4631901571048304,
+          "median_ns_per_call": {
+            "baseline": 15.86556294117647,
+            "current": 7.351484705882353
+          }
+        },
+        "cached_raster_total": {
+          "median_ns": {
+            "baseline": 14416006,
+            "current": 14862722
+          },
+          "range_ns": {
+            "baseline": [
+              13820435,
+              18399128
+            ],
+            "current": [
+              13047837,
+              18321402
+            ]
+          },
+          "current_over_baseline": 1.0309875009763454,
+          "paired_ratio_median": 1.0091328379849038,
+          "median_ns_per_call": {
+            "baseline": 8.480003529411764,
+            "current": 8.742777647058823
+          }
+        }
+      }
+    },
+    "cjk": {
+      "status": "ok",
+      "samples": {
+        "baseline": [
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 11553854,
+              "first_lookup": 903,
+              "first_raster": 71135,
+              "open_to_first_bitmap": 11625892,
+              "uncached_raster_total": 2358763,
+              "lookup_total": 32735829,
+              "cached_raster_total": 6751112
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 1,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 9689155,
+              "first_lookup": 638,
+              "first_raster": 26091,
+              "open_to_first_bitmap": 9715884,
+              "uncached_raster_total": 927216,
+              "lookup_total": 29908043,
+              "cached_raster_total": 7490388
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 2,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 7988802,
+              "first_lookup": 343,
+              "first_raster": 18912,
+              "open_to_first_bitmap": 8008057,
+              "uncached_raster_total": 872614,
+              "lookup_total": 29829532,
+              "cached_raster_total": 7064487
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 3,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 8267658,
+              "first_lookup": 524,
+              "first_raster": 21888,
+              "open_to_first_bitmap": 8290070,
+              "uncached_raster_total": 859648,
+              "lookup_total": 30074035,
+              "cached_raster_total": 7617912
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 4,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 8173150,
+              "first_lookup": 386,
+              "first_raster": 21777,
+              "open_to_first_bitmap": 8195313,
+              "uncached_raster_total": 858205,
+              "lookup_total": 29785154,
+              "cached_raster_total": 7018895
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 5,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 8083363,
+              "first_lookup": 718,
+              "first_raster": 21004,
+              "open_to_first_bitmap": 8105085,
+              "uncached_raster_total": 906633,
+              "lookup_total": 30009970,
+              "cached_raster_total": 7520225
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 6,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 9010922,
+              "first_lookup": 598,
+              "first_raster": 26611,
+              "open_to_first_bitmap": 9038131,
+              "uncached_raster_total": 927696,
+              "lookup_total": 32436085,
+              "cached_raster_total": 7344425
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 7,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 13240100,
+              "first_lookup": 771,
+              "first_raster": 38429,
+              "open_to_first_bitmap": 13279300,
+              "uncached_raster_total": 942455,
+              "lookup_total": 30434506,
+              "cached_raster_total": 7957229
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 8,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 12010671,
+              "first_lookup": 389,
+              "first_raster": 22656,
+              "open_to_first_bitmap": 12033716,
+              "uncached_raster_total": 910325,
+              "lookup_total": 29250375,
+              "cached_raster_total": 7769675
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 9,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          }
+        ],
+        "current": [
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 789567,
+              "first_lookup": 2746551,
+              "first_raster": 750711,
+              "open_to_first_bitmap": 4286829,
+              "uncached_raster_total": 968937,
+              "lookup_total": 15331965,
+              "cached_raster_total": 8483293
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 1,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 657913,
+              "first_lookup": 469269,
+              "first_raster": 734993,
+              "open_to_first_bitmap": 1862175,
+              "uncached_raster_total": 1381644,
+              "lookup_total": 13530721,
+              "cached_raster_total": 7714350
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 2,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 811034,
+              "first_lookup": 455888,
+              "first_raster": 695860,
+              "open_to_first_bitmap": 1962782,
+              "uncached_raster_total": 936718,
+              "lookup_total": 13135717,
+              "cached_raster_total": 7042710
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 3,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 859015,
+              "first_lookup": 489235,
+              "first_raster": 730641,
+              "open_to_first_bitmap": 2078891,
+              "uncached_raster_total": 946153,
+              "lookup_total": 13826490,
+              "cached_raster_total": 7804385
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 4,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 856550,
+              "first_lookup": 442821,
+              "first_raster": 675451,
+              "open_to_first_bitmap": 1974822,
+              "uncached_raster_total": 916615,
+              "lookup_total": 13732548,
+              "cached_raster_total": 7108856
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 5,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 645697,
+              "first_lookup": 449797,
+              "first_raster": 660543,
+              "open_to_first_bitmap": 1756037,
+              "uncached_raster_total": 893586,
+              "lookup_total": 13487628,
+              "cached_raster_total": 7615928
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 6,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 751649,
+              "first_lookup": 481940,
+              "first_raster": 761578,
+              "open_to_first_bitmap": 1995167,
+              "uncached_raster_total": 960383,
+              "lookup_total": 16420822,
+              "cached_raster_total": 7121279
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 7,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 948041,
+              "first_lookup": 540232,
+              "first_raster": 667098,
+              "open_to_first_bitmap": 2155371,
+              "uncached_raster_total": 885677,
+              "lookup_total": 13206596,
+              "cached_raster_total": 7912965
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 8,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 872066,
+              "first_lookup": 467531,
+              "first_raster": 717938,
+              "open_to_first_bitmap": 2057535,
+              "uncached_raster_total": 2296810,
+              "lookup_total": 16036934,
+              "cached_raster_total": 7565702
+            },
+            "calls": {
+              "uncached_raster": 88,
+              "lookup": 1100000,
+              "cached_raster": 1100000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                17,
+                30,
+                24,
+                6
+              ],
+              "lookup_sum": 25805100000,
+              "cached_raster_sum": 3100400000,
+              "uncached_raster_sum": 298785,
+              "glyph_ids": [
+                9544,
+                20035,
+                31731,
+                29687,
+                10946,
+                15366,
+                23422,
+                38482,
+                20220,
+                20758,
+                37860
+              ],
+              "formats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "round": 9,
+            "pixel_capture_sha256": "807584b06ce865766d5d6db4c504992325e9dbc2b7edfdaba6186556635caaf7",
+            "pixel_capture_bytes": 55864
+          }
+        ]
+      },
+      "raster_route": "A8_outline; this case does not exercise color bitmap decoding",
+      "summary": {
+        "font_open": {
+          "median_ns": {
+            "baseline": 9010922,
+            "current": 811034
+          },
+          "range_ns": {
+            "baseline": [
+              7988802,
+              13240100
+            ],
+            "current": [
+              645697,
+              948041
+            ]
+          },
+          "current_over_baseline": 0.09000566201771583,
+          "paired_ratio_median": 0.07987974807020295
+        },
+        "first_lookup": {
+          "median_ns": {
+            "baseline": 598,
+            "current": 469269
+          },
+          "range_ns": {
+            "baseline": [
+              343,
+              903
+            ],
+            "current": [
+              442821,
+              2746551
+            ]
+          },
+          "current_over_baseline": 784.7307692307693,
+          "paired_ratio_median": 933.6545801526718
+        },
+        "first_raster": {
+          "median_ns": {
+            "baseline": 22656,
+            "current": 717938
+          },
+          "range_ns": {
+            "baseline": [
+              18912,
+              71135
+            ],
+            "current": [
+              660543,
+              761578
+            ]
+          },
+          "current_over_baseline": 31.688647598870055,
+          "paired_ratio_median": 31.016714882674382
+        },
+        "open_to_first_bitmap": {
+          "median_ns": {
+            "baseline": 9038131,
+            "current": 1995167
+          },
+          "range_ns": {
+            "baseline": [
+              8008057,
+              13279300
+            ],
+            "current": [
+              1756037,
+              4286829
+            ]
+          },
+          "current_over_baseline": 0.2207499537238396,
+          "paired_ratio_median": 0.2207499537238396
+        },
+        "uncached_raster_total": {
+          "median_ns": {
+            "baseline": 910325,
+            "current": 946153
+          },
+          "range_ns": {
+            "baseline": [
+              858205,
+              2358763
+            ],
+            "current": [
+              885677,
+              2296810
+            ]
+          },
+          "current_over_baseline": 1.0393573723670118,
+          "paired_ratio_median": 1.0680606614969617,
+          "median_ns_per_call": {
+            "baseline": 10344.602272727272,
+            "current": 10751.738636363636
+          }
+        },
+        "lookup_total": {
+          "median_ns": {
+            "baseline": 30009970,
+            "current": 13732548
+          },
+          "range_ns": {
+            "baseline": [
+              29250375,
+              32735829
+            ],
+            "current": [
+              13135717,
+              16420822
+            ]
+          },
+          "current_over_baseline": 0.4575995244247162,
+          "paired_ratio_median": 0.45974841753027157,
+          "median_ns_per_call": {
+            "baseline": 27.28179090909091,
+            "current": 12.484134545454545
+          }
+        },
+        "cached_raster_total": {
+          "median_ns": {
+            "baseline": 7490388,
+            "current": 7615928
+          },
+          "range_ns": {
+            "baseline": [
+              6751112,
+              7957229
+            ],
+            "current": [
+              7042710,
+              8483293
+            ]
+          },
+          "current_over_baseline": 1.016760146470383,
+          "paired_ratio_median": 1.0127260819988764,
+          "median_ns_per_call": {
+            "baseline": 6.809443636363636,
+            "current": 6.923570909090909
+          }
+        }
+      }
+    },
+    "emoji": {
+      "status": "ok",
+      "samples": {
+        "baseline": [
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 4775070,
+              "first_lookup": 308,
+              "first_raster": 296784,
+              "open_to_first_bitmap": 5072162,
+              "uncached_raster_total": 8225264,
+              "lookup_total": 6656476,
+              "cached_raster_total": 2355688
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 1,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 4870781,
+              "first_lookup": 298,
+              "first_raster": 287301,
+              "open_to_first_bitmap": 5158380,
+              "uncached_raster_total": 8079428,
+              "lookup_total": 5822571,
+              "cached_raster_total": 2296428
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 2,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 5789112,
+              "first_lookup": 420,
+              "first_raster": 285604,
+              "open_to_first_bitmap": 6075136,
+              "uncached_raster_total": 11603793,
+              "lookup_total": 6009995,
+              "cached_raster_total": 2232634
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 3,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 7819207,
+              "first_lookup": 363,
+              "first_raster": 344175,
+              "open_to_first_bitmap": 8163745,
+              "uncached_raster_total": 8489162,
+              "lookup_total": 6194880,
+              "cached_raster_total": 2324550
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 4,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 5064400,
+              "first_lookup": 418,
+              "first_raster": 279992,
+              "open_to_first_bitmap": 5344810,
+              "uncached_raster_total": 8256077,
+              "lookup_total": 6138598,
+              "cached_raster_total": 2235968
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 5,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 4226429,
+              "first_lookup": 192,
+              "first_raster": 267087,
+              "open_to_first_bitmap": 4493708,
+              "uncached_raster_total": 7831064,
+              "lookup_total": 6068831,
+              "cached_raster_total": 2262307
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 6,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 5919249,
+              "first_lookup": 290,
+              "first_raster": 306838,
+              "open_to_first_bitmap": 6226377,
+              "uncached_raster_total": 8006492,
+              "lookup_total": 6603546,
+              "cached_raster_total": 2243993
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 7,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 4221324,
+              "first_lookup": 160,
+              "first_raster": 263624,
+              "open_to_first_bitmap": 4485108,
+              "uncached_raster_total": 7915087,
+              "lookup_total": 6672024,
+              "cached_raster_total": 2375200
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 8,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 4378723,
+              "first_lookup": 158,
+              "first_raster": 312927,
+              "open_to_first_bitmap": 4691808,
+              "uncached_raster_total": 7912141,
+              "lookup_total": 6249386,
+              "cached_raster_total": 2229644
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 9,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          }
+        ],
+        "current": [
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 562316,
+              "first_lookup": 234,
+              "first_raster": 1031549,
+              "open_to_first_bitmap": 1594099,
+              "uncached_raster_total": 12360265,
+              "lookup_total": 2863047,
+              "cached_raster_total": 2138013
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 1,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 357430,
+              "first_lookup": 189,
+              "first_raster": 645215,
+              "open_to_first_bitmap": 1002834,
+              "uncached_raster_total": 9744829,
+              "lookup_total": 3088476,
+              "cached_raster_total": 2277183
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 2,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 509382,
+              "first_lookup": 225,
+              "first_raster": 704760,
+              "open_to_first_bitmap": 1214367,
+              "uncached_raster_total": 8573370,
+              "lookup_total": 2910797,
+              "cached_raster_total": 2205757
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 3,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 353978,
+              "first_lookup": 269,
+              "first_raster": 626129,
+              "open_to_first_bitmap": 980376,
+              "uncached_raster_total": 8113516,
+              "lookup_total": 2848905,
+              "cached_raster_total": 2604055
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 4,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 519267,
+              "first_lookup": 103,
+              "first_raster": 618477,
+              "open_to_first_bitmap": 1137847,
+              "uncached_raster_total": 8077348,
+              "lookup_total": 4092913,
+              "cached_raster_total": 4234007
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 5,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 6149087,
+              "first_lookup": 213,
+              "first_raster": 8454445,
+              "open_to_first_bitmap": 14603745,
+              "uncached_raster_total": 8334006,
+              "lookup_total": 2948746,
+              "cached_raster_total": 2095437
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 6,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 371006,
+              "first_lookup": 135,
+              "first_raster": 628212,
+              "open_to_first_bitmap": 999353,
+              "uncached_raster_total": 7908062,
+              "lookup_total": 2870521,
+              "cached_raster_total": 2074316
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 7,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 355463,
+              "first_lookup": 231,
+              "first_raster": 606955,
+              "open_to_first_bitmap": 962649,
+              "uncached_raster_total": 8010921,
+              "lookup_total": 2684363,
+              "cached_raster_total": 2105151
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 8,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          },
+          {
+            "status": "ok",
+            "timing_ns": {
+              "font_open": 372588,
+              "first_lookup": 265,
+              "first_raster": 640968,
+              "open_to_first_bitmap": 1013821,
+              "uncached_raster_total": 8043845,
+              "lookup_total": 2788777,
+              "cached_raster_total": 2064887
+            },
+            "calls": {
+              "uncached_raster": 32,
+              "lookup": 400000,
+              "cached_raster": 400000
+            },
+            "correctness": {
+              "metrics_status": 0,
+              "metrics": [
+                25,
+                24,
+                19,
+                5
+              ],
+              "lookup_sum": 248600000,
+              "cached_raster_sum": 27691200000,
+              "uncached_raster_sum": 2241740,
+              "glyph_ids": [
+                883,
+                963,
+                259,
+                381
+              ],
+              "formats": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "round": 9,
+            "pixel_capture_sha256": "545357f50f0ae045361ecd0ab97c507876dcd6aa0d9bf37963303be74e20a35d",
+            "pixel_capture_bytes": 124816
+          }
+        ]
+      },
+      "raster_route": "embedded_color_bitmap",
+      "summary": {
+        "font_open": {
+          "median_ns": {
+            "baseline": 4870781,
+            "current": 372588
+          },
+          "range_ns": {
+            "baseline": [
+              4221324,
+              7819207
+            ],
+            "current": [
+              353978,
+              6149087
+            ]
+          },
+          "current_over_baseline": 0.07649450878616797,
+          "paired_ratio_median": 0.08509056179164565
+        },
+        "first_lookup": {
+          "median_ns": {
+            "baseline": 298,
+            "current": 225
+          },
+          "range_ns": {
+            "baseline": [
+              158,
+              420
+            ],
+            "current": [
+              103,
+              269
+            ]
+          },
+          "current_over_baseline": 0.7550335570469798,
+          "paired_ratio_median": 0.7410468319559229
+        },
+        "first_raster": {
+          "median_ns": {
+            "baseline": 287301,
+            "current": 640968
+          },
+          "range_ns": {
+            "baseline": [
+              263624,
+              344175
+            ],
+            "current": [
+              606955,
+              8454445
+            ]
+          },
+          "current_over_baseline": 2.2309981517641777,
+          "paired_ratio_median": 2.2457805576729633
+        },
+        "open_to_first_bitmap": {
+          "median_ns": {
+            "baseline": 5158380,
+            "current": 1013821
+          },
+          "range_ns": {
+            "baseline": [
+              4485108,
+              8163745
+            ],
+            "current": [
+              962649,
+              14603745
+            ]
+          },
+          "current_over_baseline": 0.19653864197674464,
+          "paired_ratio_median": 0.21288820369667022
+        },
+        "uncached_raster_total": {
+          "median_ns": {
+            "baseline": 8079428,
+            "current": 8113516
+          },
+          "range_ns": {
+            "baseline": [
+              7831064,
+              11603793
+            ],
+            "current": [
+              7908062,
+              12360265
+            ]
+          },
+          "current_over_baseline": 1.0042191105607972,
+          "paired_ratio_median": 1.0121077633132776,
+          "median_ns_per_call": {
+            "baseline": 252482.125,
+            "current": 253547.375
+          }
+        },
+        "lookup_total": {
+          "median_ns": {
+            "baseline": 6194880,
+            "current": 2870521
+          },
+          "range_ns": {
+            "baseline": [
+              5822571,
+              6672024
+            ],
+            "current": [
+              2684363,
+              4092913
+            ]
+          },
+          "current_over_baseline": 0.46336991192726895,
+          "paired_ratio_median": 0.4598805788005579,
+          "median_ns_per_call": {
+            "baseline": 15.4872,
+            "current": 7.1763025
+          }
+        },
+        "cached_raster_total": {
+          "median_ns": {
+            "baseline": 2262307,
+            "current": 2138013
+          },
+          "range_ns": {
+            "baseline": [
+              2229644,
+              2375200
+            ],
+            "current": [
+              2064887,
+              4234007
+            ]
+          },
+          "current_over_baseline": 0.9450587387122967,
+          "paired_ratio_median": 0.9262390117698438,
+          "median_ns_per_call": {
+            "baseline": 5.6557675,
+            "current": 5.3450325
+          }
+        }
+      }
+    }
+  },
+  "method": {
+    "first_use": "Fresh child process and fresh dlopen state; timings inside native driver exclude process startup and dlopen.",
+    "source_cache": "Full font SHA-256 is read before samples; warm source page cache, no drop_caches. Each cloned inode is still new.",
+    "first_bitmap": "font_open + first font_glyph + first font_raster_color; font_metrics follows, outside first-use timing.",
+    "steady": "Native C loops, identical function-pointer overhead; lookup and cached raster batches. Distinct larger sizes measure uncached raster calls.",
+    "correctness": "Exact captured descriptor/pixel byte equality plus metrics, glyph IDs and batch result sums; no pointer addresses are compared.",
+    "order": "Alternating baseline/current order each round; every native driver inherits the selected CPU affinity."
+  }
+}

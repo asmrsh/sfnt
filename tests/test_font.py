@@ -88,6 +88,133 @@ class Font(unittest.TestCase):
         self.assertEqual(self.lib.font_glyph(self.face, 65), 2)
         self.assertGreater(self.lib.font_raster(self.face, 2, 24, 0), 0)
 
+
+    def test_reflink_snapshot_is_lazy_and_survives_truncation(self):
+        import errno
+        import fcntl
+        import mmap
+        import os
+
+        with tempfile.TemporaryDirectory(prefix="sfnt-cow-", dir="/var/tmp") as directory:
+            path = Path(directory) / "large.ttf"
+            path.write_bytes(self.font_bytes)
+            size = 8 * 1024 * 1024
+            sentinel = b"unfaulted snapshot tail"
+            with path.open("r+b") as source:
+                source.truncate(size)
+                source.seek(size - mmap.PAGESIZE)
+                source.write(sentinel)
+                source.flush()
+                try:
+                    descriptor = os.open("/var/tmp", os.O_TMPFILE | os.O_RDWR | os.O_CLOEXEC, 0o600)
+                    try:
+                        fcntl.ioctl(descriptor, 0x40049409, source.fileno())
+                    finally:
+                        os.close(descriptor)
+                except OSError as error:
+                    if error.errno in (errno.EOPNOTSUPP, errno.ENOTTY, errno.EXDEV, errno.EINVAL):
+                        self.skipTest("the fixture filesystem does not support reflink")
+                    raise
+            before_fds = len(list(Path("/proc/self/fd").iterdir()))
+            face = self.lib.font_open(bytes(path), 0)
+            self.assertGreater(face, 0)
+            try:
+                self.assertEqual(len(list(Path("/proc/self/fd").iterdir())), before_fds)
+                address = C.c_void_p.from_address(face).value
+                pages = (size + mmap.PAGESIZE - 1) // mmap.PAGESIZE
+                residency = (C.c_ubyte * pages)()
+                libc = C.CDLL(None, use_errno=True)
+                self.assertEqual(libc.mincore(C.c_void_p(address), C.c_size_t(size), residency), 0)
+                self.assertLess(sum(value & 1 for value in residency), pages // 10)
+                self.assertEqual(residency[-1] & 1, 0)
+                path.write_bytes(b"")
+                self.assertEqual(C.string_at(address + size - mmap.PAGESIZE, len(sentinel)), sentinel)
+                self.assertEqual(self.lib.font_glyph(face, 65), 2)
+                self.assertGreater(self.lib.font_raster(face, 2, 24, 0), 0)
+            finally:
+                self.lib.font_close(face)
+            self.assertEqual(len(list(Path("/proc/self/fd").iterdir())), before_fds)
+
+    def test_collection_snapshots_survive_truncation_and_other_face_close(self):
+        from fontTools.ttLib import TTCollection, TTFont
+
+        with tempfile.TemporaryDirectory(prefix="sfnt-collection-", dir="/var/tmp") as directory:
+            path = Path(directory) / "fixture.ttc"
+            collection = TTCollection()
+            collection.fonts = [TTFont(self.fixture), TTFont(self.fixture)]
+            collection.save(path)
+            collection.close()
+            faces = [self.lib.font_open(bytes(path), index) for index in range(2)]
+            try:
+                self.assertTrue(all(face > 0 for face in faces))
+                path.write_bytes(b"")
+                self.lib.font_close(faces[0])
+                faces[0] = 0
+                self.assertEqual(self.lib.font_glyph(faces[1], 65), 2)
+                self.assertGreater(self.lib.font_raster(faces[1], 2, 24, 0), 0)
+            finally:
+                for face in faces:
+                    if face > 0:
+                        self.lib.font_close(face)
+
+    def assert_last_face_releases_bitmap_storage(self, path, expected_format):
+        import errno
+        import mmap
+
+        libc = C.CDLL(None, use_errno=True)
+        libc.mincore.argtypes = [C.c_void_p, C.c_size_t, C.c_void_p]
+        libc.mincore.restype = C.c_int
+        residency = C.c_ubyte()
+        pages = set()
+
+        def raster(face, bitmap_format):
+            address = self.lib.font_raster(face, 2, 24, 0)
+            self.assertGreater(address, 0)
+            bitmap = Bitmap.from_address(address)
+            self.assertEqual(bitmap.format, bitmap_format)
+            self.assertGreater(bitmap.width * bitmap.height, 0)
+            self.assertTrue(any(C.string_at(bitmap.data, bitmap.stride * bitmap.height)))
+            pages.add(bitmap.data & -mmap.PAGESIZE)
+
+        # A color raster also uses outline storage for COLR layers. Record a
+        # grayscale page explicitly so both independent caches are checked.
+        raster(self.face, 0)
+        other = self.lib.font_open(bytes(path), 0)
+        self.assertGreater(other, 0)
+        try:
+            raster(other, expected_format)
+            self.lib.font_close(self.face)
+            self.face = 0
+            for page in pages:
+                self.assertEqual(libc.mincore(page, mmap.PAGESIZE, C.byref(residency)), 0)
+            raster(other, expected_format)
+            self.lib.font_close(other)
+            other = 0
+            for page in pages:
+                C.set_errno(0)
+                self.assertEqual(libc.mincore(page, mmap.PAGESIZE, C.byref(residency)), -1)
+                self.assertEqual(C.get_errno(), errno.ENOMEM)
+            self.face = self.lib.font_open(bytes(path), 0)
+            self.assertGreater(self.face, 0)
+            raster(self.face, expected_format)
+        finally:
+            if other > 0:
+                self.lib.font_close(other)
+
+    def test_last_face_releases_grayscale_cache_and_reopens(self):
+        self.assert_last_face_releases_bitmap_storage(self.fixture, 0)
+
+    def test_last_face_releases_color_cache_and_reopens(self):
+        from fontTools.colorLib.builder import buildCOLR, buildCPAL
+        from fontTools.ttLib import TTFont
+
+        path = self.work / "color.ttf"
+        with TTFont(self.fixture) as font:
+            font["COLR"] = buildCOLR({"A": [(".notdef", 0)]}, version=0)
+            font["CPAL"] = buildCPAL([[(1.0, 0.0, 0.0, 1.0)]])
+            font.save(path)
+        self.assert_last_face_releases_bitmap_storage(path, 1)
+
     def test_invalid_font_and_collection_are_rejected(self):
         bad = self.work / "invalid.ttf"; bad.write_bytes(b"invalid font")
         self.assertLess(self.lib.font_open(bytes(bad), 0), 0)

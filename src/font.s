@@ -18,6 +18,70 @@
     bswap %eax
     ret
 
+
+# A private, unnamed CoW inode keeps snapshot ownership without prefaulting
+# the whole font. Unsupported filesystems fall back to the anonymous snapshot.
+.Lf_snapshot_clone:
+    push %rbx
+    push %r12
+    push %r13
+    mov %edi,%r12d
+    mov %rsi,%r13
+    mov $257,%eax
+    mov $-100,%edi
+    lea .Lf_snapshot_dir(%rip),%rsi
+    mov $0x490002,%edx # O_TMPFILE | O_RDWR | O_CLOEXEC
+    mov $384,%r10d
+    syscall
+    test %rax,%rax
+    js .Lf_clone_done
+    mov %eax,%ebx
+    mov $16,%eax
+    mov %ebx,%edi
+    mov $0x40049409,%esi # FICLONE
+    mov %r12d,%edx
+    syscall
+    test %rax,%rax
+    js .Lf_clone_close
+    mov $8,%eax
+    mov %ebx,%edi
+    xor %esi,%esi
+    mov $2,%edx
+    syscall
+    cmp %r13,%rax
+    jne .Lf_clone_changed
+    mov $9,%eax
+    xor %edi,%edi
+    mov %r13,%rsi
+    mov $1,%edx
+    mov $2,%r10d
+    mov %ebx,%r8d
+    xor %r9d,%r9d
+    syscall
+    test %rax,%rax
+    js .Lf_clone_close
+    mov %rax,%r12
+    mov $28,%eax
+    mov %r12,%rdi
+    mov %r13,%rsi
+    mov $1,%edx # MADV_RANDOM: font tables/glyphs are sparse accesses.
+    syscall
+    mov %r12,%rax
+    jmp .Lf_clone_close
+.Lf_clone_changed:
+    mov $-22,%rax
+.Lf_clone_close:
+    mov %rax,%r12
+    mov $3,%eax
+    mov %ebx,%edi
+    syscall
+    mov %r12,%rax
+.Lf_clone_done:
+    pop %r13
+    pop %r12
+    pop %rbx
+    ret
+
 font_open:
     push %rbx
     push %r12
@@ -55,6 +119,17 @@ font_open:
     jb .Lf_open_fd_invalid
     cmp $FONT_MAX_FILE,%r13
     ja .Lf_open_fd_invalid
+    # Small snapshots are cheap to copy and keep first-glyph reads resident.
+    # Avoid clone/inode fault overhead below 1 MiB; large fonts stay lazy.
+    cmp $1048576,%r13
+    jb .Lf_snapshot_anonymous
+    mov %r12d,%edi
+    mov %r13,%rsi
+    call .Lf_snapshot_clone
+    mov %rax,%r14
+    test %r14,%r14
+    jns .Lf_snapshot_close
+.Lf_snapshot_anonymous:
     mov $9,%eax
     xor %edi,%edi
     mov %r13,%rsi
@@ -293,7 +368,30 @@ font_close:
     movl $0,.Lf_cache_used(%rip)
     movl $0,.Lb_cache_count(%rip)
     movl $0,.Lb_cache_used(%rip)
-    pop %rbx
+    # No descriptor survives font_close. Keep reusable storage while any
+    # face remains open, but return both bitmap mappings after the last face.
+    lea .Lf_faces(%rip),%rdx
+    mov $FONT_MAX_FACES,%ecx
+3:  cmpq $0,F_DATA(%rdx)
+    jne 6f
+    add $FONT_FACE_SIZE,%rdx
+    dec %ecx
+    jnz 3b
+    mov .Lf_cache_data(%rip),%rdi
+    test %rdi,%rdi
+    jz 4f
+    mov $FONT_CACHE_SIZE,%esi
+    mov $11,%eax
+    syscall
+    movq $0,.Lf_cache_data(%rip)
+4:  mov .Lb_cache_data(%rip),%rdi
+    test %rdi,%rdi
+    jz 6f
+    mov $FONT_COLOR_CACHE_SIZE,%esi
+    mov $11,%eax
+    syscall
+    movq $0,.Lb_cache_data(%rip)
+6:  pop %rbx
 2:  ret
 
 # Locate Unicode cmap subtables. Reject malformed lengths before any lookup.
@@ -428,7 +526,8 @@ font_glyph:
     test %r8,%r8
     jz .Lf_glyph4
     lea 12(%r8),%rdi
-    call .Lf_u32
+    mov (%rdi),%eax
+    bswap %eax
     mov %eax,%r10d
     xor %r9d,%r9d
 1:  cmp %r10d,%r9d
@@ -438,16 +537,19 @@ font_glyph:
     imul $12,%r11,%rdx
     lea 16(%r8,%rdx),%rdx
     mov %rdx,%rdi
-    call .Lf_u32
+    mov (%rdi),%eax
+    bswap %eax
     cmp %eax,%r12d
     jb 2f
     mov %eax,%ecx
     lea 4(%rdx),%rdi
-    call .Lf_u32
+    mov (%rdi),%eax
+    bswap %eax
     cmp %eax,%r12d
     ja 3f
     lea 8(%rdx),%rdi
-    call .Lf_u32
+    mov (%rdi),%eax
+    bswap %eax
     add %r12d,%eax
     sub %ecx,%eax
     jmp .Lf_glyph_check
@@ -462,7 +564,8 @@ font_glyph:
     test %r8,%r8
     jz .Lf_glyph_zero
     lea 6(%r8),%rdi
-    call .Lf_u16
+    movzwl (%rdi),%eax
+    rol $8,%ax
     shr $1,%eax
     mov %eax,%r10d
     mov %eax,%edx
@@ -472,7 +575,8 @@ font_glyph:
     lea (%r9,%r10),%r11d
     shr $1,%r11d
     lea 14(%r8,%r11,2),%rdi
-    call .Lf_u16
+    movzwl (%rdi),%eax
+    rol $8,%ax
     cmp %eax,%r12d
     ja 5f
     mov %r11d,%r10d
@@ -484,17 +588,20 @@ font_glyph:
     jae .Lf_glyph_zero
     lea 16(%r8,%rdx,2),%r11
     lea (%r11,%r9,2),%rdi
-    call .Lf_u16
+    movzwl (%rdi),%eax
+    rol $8,%ax
     cmp %eax,%r12d
     jb .Lf_glyph_zero
     sub %eax,%r12d
     lea (%r11,%rdx,2),%r11
     lea (%r11,%r9,2),%rdi
-    call .Lf_u16
+    movzwl (%rdi),%eax
+    rol $8,%ax
     mov %eax,%ecx
     lea (%r11,%rdx,2),%r11
     lea (%r11,%r9,2),%rdi
-    call .Lf_u16
+    movzwl (%rdi),%eax
+    rol $8,%ax
     test %eax,%eax
     jz 7f
     lea (%rdi,%rax),%rdi
@@ -502,7 +609,8 @@ font_glyph:
     cmp F_CMAP4_END(%rbx),%rax
     ja .Lf_glyph_zero
     lea (%rdi,%r12,2),%rdi
-    call .Lf_u16
+    movzwl (%rdi),%eax
+    rol $8,%ax
     test %eax,%eax
     jz .Lf_glyph_zero
     add %ecx,%eax
@@ -1752,6 +1860,7 @@ font_raster_color:
 .include "sfnt/font_cff.inc"
 .include "sfnt/font_bitmap.inc"
 .section .rodata
+.Lf_snapshot_dir: .asciz "/var/tmp"
 .Lf_tags:
     .ascii "headmaxphheahmtxcmaplocaglyfGSUBGPOSCFF GDEFkernCOLRCPALCBDTCBLCsbixname"
 .balign 8
