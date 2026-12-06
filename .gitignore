@@ -1,0 +1,4 @@
+/build/
+/.asmr/
+/artifacts/
+__pycache__/

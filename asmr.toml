@@ -1,0 +1,15 @@
+[package]
+name = "sfnt"
+version = "0.1.0"
+kind = "lib"
+arch = ["x86_64"]
+os = ["linux"]
+abi = "sysv"
+assembler = "gas"
+symbol_prefix = "font_"
+description = "Bounded OpenType font reading and rasterization in freestanding x86-64 assembly."
+license = "MIT"
+repository = "https://github.com/asmrsh/sfnt"
+
+[dependencies]
+imagecodecs = "0.1.0"
