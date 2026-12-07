@@ -1,5 +1,9 @@
 # Standalone OpenType reader and grayscale rasterizer; SysV x86-64 ABI.
 # font_open(path, collection_index) -> face pointer or -errno.
+# font_open_mapped(path, collection_index) -> same; prefer an owned, immutable
+# file-backed snapshot at every size, with the same anonymous-copy fallback.
+# font_open keeps the small-font copy policy. Neither entry maps the source
+# directly; all font bytes remain available until font_close, after truncation.
 # font_close(face) unmaps that face and invalidates its glyph cache.
 # font_glyph(face, Unicode scalar) -> glyph index (zero means .notdef).
 # font_metrics(face, pixels, out[16]) -> 0/error; width,height,ascent,descent.

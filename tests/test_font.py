@@ -28,6 +28,8 @@ class Font(unittest.TestCase):
         cls.lib = C.CDLL(str(output))
         cls.lib.font_open.argtypes = [C.c_char_p, C.c_uint]
         cls.lib.font_open.restype = C.c_long
+        cls.lib.font_open_mapped.argtypes = [C.c_char_p, C.c_uint]
+        cls.lib.font_open_mapped.restype = C.c_long
         cls.lib.font_close.argtypes = [C.c_void_p]
         cls.lib.font_glyph.argtypes = [C.c_void_p, C.c_uint]
         cls.lib.font_glyph.restype = C.c_uint
@@ -144,7 +146,8 @@ class Font(unittest.TestCase):
             collection.fonts = [TTFont(self.fixture), TTFont(self.fixture)]
             collection.save(path)
             collection.close()
-            faces = [self.lib.font_open(bytes(path), index) for index in range(2)]
+            faces = [opener(bytes(path), index) for index, opener in
+                     enumerate((self.lib.font_open, self.lib.font_open_mapped))]
             try:
                 self.assertTrue(all(face > 0 for face in faces))
                 path.write_bytes(b"")
@@ -215,10 +218,184 @@ class Font(unittest.TestCase):
             font.save(path)
         self.assert_last_face_releases_bitmap_storage(path, 1)
 
+    def snapshot_mapping(self, face):
+        address = C.c_void_p.from_address(face).value
+        for line in Path("/proc/self/maps").read_text().splitlines():
+            fields = line.split(maxsplit=5)
+            low, high = (int(value, 16) for value in fields[0].split("-"))
+            if low <= address < high:
+                self.assertEqual(fields[1], "r--p")
+                return fields
+        self.fail("owned font snapshot has no mapping")
+
+    def font_result(self, face):
+        glyph = self.lib.font_glyph(face, 65)
+        self.assertEqual(glyph, 2)
+        metrics = (C.c_int * 4)()
+        self.assertEqual(self.lib.font_metrics(face, 24, metrics), 0)
+        address = self.lib.font_raster(face, glyph, 24, 0)
+        self.assertGreater(address, 0)
+        bitmap = Bitmap.from_address(address)
+        return (tuple(metrics), tuple(getattr(bitmap, name) for name, _ in Bitmap._fields_[1:]),
+                C.string_at(bitmap.data, bitmap.stride * bitmap.height))
+
+    def test_small_open_policy_uses_the_real_clone_entry(self):
+        # Count entry to the real helper. Its openat/ioctl/mmap/fallback remain
+        # unchanged; no ptrace support or fake successful clone is required.
+        source = (ROOT / "src/font.s").read_text()
+        marker = ".Lf_snapshot_clone:\n"
+        self.assertEqual(source.count(marker), 1)
+        source = source.replace(marker, marker + "    incq .Ltest_clone_calls(%rip)\n")
+        source += ("\n.section .bss\n.balign 8\n.globl sfnt_test_clone_calls\n"
+                   "sfnt_test_clone_calls:\n.Ltest_clone_calls: .skip 8\n")
+        assembly = self.work / "font-clone-entry.s"
+        assembly.write_text(source)
+        output = self.work / "font-clone-entry.so"
+        subprocess.run(["cc", "-shared", "-fPIC", "-Wl,-Bsymbolic",
+                        "-Wa,-I" + str(ROOT / "include"), str(assembly),
+                        str(ROOT / ".asmr/lib/libimagecodecs.a"), "-o", str(output)], check=True)
+        library = C.CDLL(str(output))
+        calls = C.c_ulonglong.in_dll(library, "sfnt_test_clone_calls")
+        library.font_close.argtypes = [C.c_void_p]
+        library.font_close.restype = None
+        self.assertLess(len(self.font_bytes), 1048576)
+        for entry, expected in (("font_open", 0), ("font_open_mapped", 1), ("font_open", 0)):
+            with self.subTest(entry=entry, previous_calls=calls.value):
+                opener = getattr(library, entry)
+                opener.argtypes = [C.c_char_p, C.c_uint]
+                opener.restype = C.c_long
+                before = calls.value
+                face = opener(bytes(self.fixture), 0)
+                self.assertGreater(face, 0)
+                try:
+                    self.assertEqual(calls.value - before, expected)
+                    if entry == "font_open":
+                        self.assertEqual(int(self.snapshot_mapping(face)[4]), 0)
+                finally:
+                    library.font_close(face)
+
+
+        boundary = self.work / "threshold.ttf"
+        for size, expected in ((1048575, 0), (1048576, 1), (1048577, 1)):
+            with self.subTest(default_size=size):
+                boundary.write_bytes(self.font_bytes)
+                with boundary.open("r+b") as fixture:
+                    fixture.truncate(size)
+                before = calls.value
+                face = library.font_open(bytes(boundary), 0)
+                self.assertGreater(face, 0)
+                try:
+                    self.assertEqual(calls.value - before, expected)
+                finally:
+                    library.font_close(face)
+
+    def test_mapped_small_snapshot_is_file_backed_and_owned(self):
+        import errno
+        import fcntl
+        import mmap
+        import os
+
+        size = 512 * 1024
+        sentinel = b"small immutable snapshot tail"
+        payload = self.font_bytes + bytes(size - len(self.font_bytes) - len(sentinel)) + sentinel
+        expected = self.font_result(self.face)
+        with tempfile.TemporaryDirectory(prefix="sfnt-small-cow-", dir="/var/tmp") as directory:
+            path = Path(directory) / "small.ttf"
+            path.write_bytes(payload)
+            with path.open("rb") as source:
+                try:
+                    descriptor = os.open("/var/tmp", os.O_TMPFILE | os.O_RDWR | os.O_CLOEXEC, 0o600)
+                    try:
+                        fcntl.ioctl(descriptor, 0x40049409, source.fileno())
+                    finally:
+                        os.close(descriptor)
+                except OSError as error:
+                    if error.errno in (errno.EOPNOTSUPP, errno.ENOTTY, errno.EXDEV, errno.EINVAL):
+                        self.skipTest("the fixture filesystem does not support reflink")
+                    raise
+            before_fds = len(list(Path("/proc/self/fd").iterdir()))
+            face = self.lib.font_open_mapped(bytes(path), 0)
+            self.assertGreater(face, 0)
+            try:
+                self.assertEqual(len(list(Path("/proc/self/fd").iterdir())), before_fds)
+                mapping = self.snapshot_mapping(face)
+                self.assertGreater(int(mapping[4]), 0)
+                self.assertTrue(mapping[5].startswith(str(Path("/var/tmp").resolve()) + "/"))
+                self.assertTrue(mapping[5].endswith(" (deleted)"))
+                address = C.c_void_p.from_address(face).value
+                self.assertEqual(C.c_ulonglong.from_address(face + 8).value, size)
+                pages = (size + mmap.PAGESIZE - 1) // mmap.PAGESIZE
+                residency = (C.c_ubyte * pages)()
+                libc = C.CDLL(None, use_errno=True)
+                self.assertEqual(libc.mincore(C.c_void_p(address), C.c_size_t(size), residency), 0)
+                self.assertEqual(residency[-1] & 1, 0)
+                path.write_bytes(b"")
+                # This first read of the tail and complete F_DATA occurs only
+                # after truncation. An ordinary source mmap cannot pass.
+                self.assertEqual(C.string_at(address + size - len(sentinel), len(sentinel)), sentinel)
+                self.assertEqual(C.string_at(address, size), payload)
+                self.assertEqual(self.font_result(face), expected)
+            finally:
+                self.lib.font_close(face)
+            self.assertEqual(len(list(Path("/proc/self/fd").iterdir())), before_fds)
+
+    def test_mapped_unsupported_source_falls_back_to_owned_anonymous_copy(self):
+        import os
+
+        if not hasattr(os, "memfd_create"):
+            self.skipTest("Linux memfd fixture support is unavailable")
+        # shmem cannot be reflinked into the /var/tmp filesystem. This is a
+        # private test source, not a replacement storage strategy for fonts.
+        descriptor = os.memfd_create("sfnt-fallback-test", os.MFD_CLOEXEC)
+        payload = self.font_bytes + b"untouched fallback tail"
+        expected = self.font_result(self.face)
+        face = 0
+        try:
+            self.assertEqual(os.write(descriptor, payload), len(payload))
+            before_fds = len(list(Path("/proc/self/fd").iterdir()))
+            path = ("/proc/self/fd/" + str(descriptor)).encode()
+            face = self.lib.font_open_mapped(path, 0)
+            self.assertGreater(face, 0)
+            self.assertEqual(len(list(Path("/proc/self/fd").iterdir())), before_fds)
+            self.assertEqual(int(self.snapshot_mapping(face)[4]), 0)
+            address = C.c_void_p.from_address(face).value
+            self.assertEqual(C.c_ulonglong.from_address(face + 8).value, len(payload))
+            os.ftruncate(descriptor, 0)
+            self.assertEqual(C.string_at(address, len(payload)), payload)
+            self.assertEqual(self.font_result(face), expected)
+        finally:
+            if face > 0:
+                self.lib.font_close(face)
+            os.close(descriptor)
+
+    def test_mixed_open_entries_preserve_face_capacity(self):
+        import errno
+
+        faces = []
+        try:
+            # setUp already holds one of the unchanged 64 face slots.
+            for index in range(63):
+                opener = self.lib.font_open_mapped if index & 1 else self.lib.font_open
+                face = opener(bytes(self.fixture), 0)
+                self.assertGreater(face, 0)
+                faces.append(face)
+            self.assertEqual(self.lib.font_open(bytes(self.fixture), 0), -errno.EMFILE)
+            self.assertEqual(self.lib.font_open_mapped(bytes(self.fixture), 0), -errno.EMFILE)
+            self.lib.font_close(faces.pop())
+            face = self.lib.font_open_mapped(bytes(self.fixture), 0)
+            self.assertGreater(face, 0)
+            faces.append(face)
+            self.assertEqual(self.lib.font_glyph(face, 65), 2)
+        finally:
+            for face in faces:
+                self.lib.font_close(face)
+
+
     def test_invalid_font_and_collection_are_rejected(self):
         bad = self.work / "invalid.ttf"; bad.write_bytes(b"invalid font")
-        self.assertLess(self.lib.font_open(bytes(bad), 0), 0)
-        self.assertLess(self.lib.font_open(bytes(self.fixture), 1), 0)
+        for opener in (self.lib.font_open, self.lib.font_open_mapped):
+            self.assertLess(opener(bytes(bad), 0), 0)
+            self.assertLess(opener(bytes(self.fixture), 1), 0)
 
 if __name__ == "__main__":
     unittest.main()

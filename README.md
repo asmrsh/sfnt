@@ -14,7 +14,7 @@ asmr build --release --no-check
 asmr test --no-check
 ```
 
-Add `sfnt = "0.1.1"` to `[dependencies]` in `asmr.toml`, run `asmr sync`,
+Add `sfnt = "0.1.2"` to `[dependencies]` in `asmr.toml`, run `asmr sync`,
 and include `sfnt/font.inc`. Link `libsfnt.a` and `libimagecodecs.a`.
 The header defines the SysV x86-64 register contracts and bitmap layout.
 The existing `font_` symbols are retained so assembly consumers can use the
@@ -39,6 +39,12 @@ in `/var/tmp`. The source and temporary inode must be on a filesystem that
 supports reflink cloning. Font data is paged in as needed instead of prefaulting the complete file.
 The clone's descriptor is closed after mapping, and no cache file is left in
 the directory.
+
+`font_open_mapped` explicitly attempts the same immutable file-backed snapshot
+for fonts of every size. It retains the anonymous-copy fallback and the same
+snapshot lifetime; it never maps the mutable source directly. This opt-in can
+reduce resident snapshot pages, at the cost of filesystem work and first-use
+page faults. `font_open` keeps its existing 1 MiB threshold.
 
 If cloning is unavailable, the reader uses the original bounded anonymous
 snapshot. The selected path does not change the public ABI, font formats or

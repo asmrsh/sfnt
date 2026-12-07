@@ -3,6 +3,7 @@
 .include "sfnt/font.inc"
 .section .text
 .globl font_open, font_close, font_glyph, font_metrics, font_raster, font_raster_color
+.globl font_open_mapped
 
 # u16/s16/u32 font fields are big endian. Helpers take rdi; callers bounds-check.
 .Lf_u16:
@@ -82,13 +83,20 @@
     pop %rbx
     ret
 
+# Explicit memory preference; both entries retain an owned immutable snapshot.
+font_open_mapped:
+    xor %eax,%eax
+    jmp .Lf_open_begin
 font_open:
+    mov $1048576,%eax
+.Lf_open_begin:
     push %rbx
     push %r12
     push %r13
     push %r14
     push %r15
     sub $160,%rsp
+    mov %eax,%r14d # Minimum file size for attempting an immutable clone.
     mov %esi,%r15d
     mov %rdi,%r12
     lea .Lf_faces(%rip),%rbx
@@ -121,7 +129,7 @@ font_open:
     ja .Lf_open_fd_invalid
     # Small snapshots are cheap to copy and keep first-glyph reads resident.
     # Avoid clone/inode fault overhead below 1 MiB; large fonts stay lazy.
-    cmp $1048576,%r13
+    cmp %r14,%r13
     jb .Lf_snapshot_anonymous
     mov %r12d,%edi
     mov %r13,%rsi
