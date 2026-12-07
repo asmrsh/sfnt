@@ -31,6 +31,8 @@ class Font(unittest.TestCase):
         cls.lib.font_open_mapped.argtypes = [C.c_char_p, C.c_uint]
         cls.lib.font_open_mapped.restype = C.c_long
         cls.lib.font_close.argtypes = [C.c_void_p]
+        cls.lib.font_trim_scratch.argtypes = []
+        cls.lib.font_trim_scratch.restype = C.c_int
         cls.lib.font_glyph.argtypes = [C.c_void_p, C.c_uint]
         cls.lib.font_glyph.restype = C.c_uint
         cls.lib.font_metrics.argtypes = [C.c_void_p, C.c_uint, C.c_void_p]
@@ -84,6 +86,27 @@ class Font(unittest.TestCase):
         self.assertLessEqual(bitmap.width, 32); self.assertLessEqual(bitmap.height, 32)
         pixels = C.string_at(bitmap.data, bitmap.stride * bitmap.height)
         self.assertTrue(any(pixels)); self.assertTrue(any(0 < alpha < 255 for alpha in pixels))
+
+    def test_idle_trim_keeps_owned_face_cached_bitmap_and_next_raster(self):
+        address=self.lib.font_raster(self.face,2,24,0)
+        self.assertGreater(address,0)
+        bitmap=Bitmap.from_address(address)
+        descriptor=C.string_at(address,C.sizeof(Bitmap))
+        pixels=C.string_at(bitmap.data,bitmap.stride*bitmap.height)
+        self.assertTrue(any(pixels))
+        self.fixture.write_bytes(b'')
+        for _ in range(3):
+            self.assertEqual(self.lib.font_trim_scratch(),0)
+            self.assertEqual(self.lib.font_glyph(self.face,65),2)
+            self.assertEqual(C.string_at(address,len(descriptor)),descriptor)
+            self.assertEqual(C.string_at(bitmap.data,len(pixels)),pixels)
+            self.assertEqual(self.lib.font_raster(self.face,2,24,0),address)
+        # A cache miss after trimming rebuilds the outline work arrays.
+        fresh=self.lib.font_raster(self.face,0,33,5)
+        self.assertGreater(fresh,0)
+        result=Bitmap.from_address(fresh)
+        self.assertGreater(result.width,0)
+        self.assertTrue(any(C.string_at(result.data,result.stride*result.height)))
 
     def test_open_snapshot_survives_source_truncation(self):
         self.fixture.write_bytes(b"")

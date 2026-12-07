@@ -14,7 +14,7 @@ asmr build --release --no-check
 asmr test --no-check
 ```
 
-Add `sfnt = "0.1.2"` to `[dependencies]` in `asmr.toml`, run `asmr sync`,
+Add `sfnt = "0.1.3"` to `[dependencies]` in `asmr.toml`, run `asmr sync`,
 and include `sfnt/font.inc`. Link `libsfnt.a` and `libimagecodecs.a`.
 The header defines the SysV x86-64 register contracts and bitmap layout.
 The existing `font_` symbols are retained so assembly consumers can use the
@@ -52,13 +52,25 @@ snapshot lifetime. The clone's length is checked before mapping to reject a
 source that changed size during the open. Font accesses are marked random so
 large, mostly unused tables do not trigger sequential read-ahead.
 
+## Releasing idle scratch pages
+
+`font_trim_scratch()` returns zero after a best-effort attempt to release
+complete pages of expired outline workspace. Call it only between serialized
+font operations. It preserves open faces, cached bitmap descriptors and pixels,
+and all cache and format limits. Shared boundary pages remain allocated.
+A failed release does not change rendering behavior; the next raster rebuilds
+any scratch pages it needs. That first call can incur additional page faults,
+so callers should choose an idle boundary instead of trimming every frame.
+
 ## Verification
 
 `tests/test_font.py` generates a small TrueType font and checks the public
 open, lookup, metrics and raster APIs, invalid input rejection, and snapshot
 ownership after a source file is truncated. It also checks independent TTC
 faces, lazy clone residency where the filesystem supports it, and release
-and reuse of both bitmap caches after the last face closes. Python, FontTools
+and reuse of both bitmap caches after the last face closes. Repeated idle
+trims preserve cached descriptor and pixel bytes after source truncation; a
+subsequent cache miss must still rasterize successfully. Python, FontTools
 and a C linker are test tools; they are absent from the production dependency graph.
 The ztty consumer retains its CFF, color-font and shaping integration tests.
 

@@ -5,6 +5,9 @@
 # font_open keeps the small-font copy policy. Neither entry maps the source
 # directly; all font bytes remain available until font_close, after truncation.
 # font_close(face) unmaps that face and invalidates its glyph cache.
+# font_trim_scratch() -> 0; best-effort release of expired outline workspace.
+# Call between public font operations, never while any font call is in flight.
+# Faces, cached descriptors/pixels, their lifetimes and capacities are preserved.
 # font_glyph(face, Unicode scalar) -> glyph index (zero means .notdef).
 # font_metrics(face, pixels, out[16]) -> 0/error; width,height,ascent,descent.
 # font_raster(face,glyph,pixels,style) -> bitmap descriptor or -errno.

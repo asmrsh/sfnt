@@ -1908,3 +1908,22 @@ font_raster_color:
 .Lf_edges: .skip FONT_MAX_EDGES*24
 .Lf_crossings: .skip FONT_MAX_EDGES*8
 .section .note.GNU-stack,"",@progbits
+
+.section .text
+.globl font_trim_scratch
+# Call only between serialized public font operations. Cached descriptors,
+# pixels and faces never point into these outline work arrays. Inward rounding
+# preserves shared boundary pages; failure only misses a memory saving.
+font_trim_scratch:
+    leaq .Lf_matrices(%rip), %rdi
+    addq $4095, %rdi
+    andq $-4096, %rdi
+    leaq .Lf_crossings+FONT_MAX_EDGES*8(%rip), %rsi
+    andq $-4096, %rsi
+    subq %rdi, %rsi
+    jbe 1f
+    movl $4, %edx                 # MADV_DONTNEED, complete private BSS pages
+    movl $28, %eax
+    syscall
+1:  xorl %eax, %eax              # Best effort, never a rendering error
+    ret
