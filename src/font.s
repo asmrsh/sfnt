@@ -1948,3 +1948,208 @@ font_trim_scratch:
     syscall
 1:  xorl %eax, %eax              # Best effort, never a rendering error
     ret
+
+# Best-effort I/O hint for one final shaped glyph. No raster/cache publication,
+# allocation, source-file reopening or changes to an existing face are allowed.
+# SysV: face,glyph,pixels,style,foreground,max_pages -> pages advised, or zero.
+.section .text.font.hint,"ax",@progbits
+.globl font_hint_glyph
+font_hint_glyph:
+    test %r9d,%r9d
+    jz .Lh_zero_return
+    # Only a currently owned face slot may supply immutable mapping bounds.
+    lea .Lf_faces(%rip),%r10
+    mov %rdi,%rax
+    sub %r10,%rax
+    cmp $FONT_FACE_SIZE*FONT_MAX_FACES,%rax
+    jae .Lh_zero_return
+    test $FONT_FACE_SIZE-1,%eax
+    jnz .Lh_zero_return
+    cmpq $0,F_DATA(%rdi)
+    je .Lh_zero_return
+    cmp $4,%edx
+    jb .Lh_zero_return
+    cmp $256,%edx
+    ja .Lh_zero_return
+    cmp F_GLYPHS(%rdi),%esi
+    jae .Lh_zero_return
+    cmpl $0,.Lb_rendering(%rip)
+    jne .Lh_zero_return
+    # COLR's layer graph is deliberately left to the normal bounded renderer.
+    cmpq $0,F_COLR(%rdi)
+    jne .Lh_zero_return
+    push %rbx
+    push %r12
+    push %r13
+    push %r14
+    push %r15
+    mov %rdi,%rbx
+    mov %esi,%r12d
+    mov %edx,%r13d
+    and $5,%ecx
+    mov %ecx,%r14d
+    mov %r9d,%r15d
+    # Color bitmaps have no synthetic style. Without COLR the color tag is 0.
+    mov .Lb_cache_count(%rip),%ecx
+    cmp $1024,%ecx
+    ja .Lh_zero
+    lea .Lb_cache(%rip),%rdi
+.Lh_color_cache:
+    test %ecx,%ecx
+    jz .Lh_gray_cache_begin
+    cmp (%rdi),%rbx
+    jne .Lh_color_next
+    cmp 8(%rdi),%r12d
+    jne .Lh_color_next
+    cmp 12(%rdi),%r13d
+    jne .Lh_color_next
+    cmpl $0,16(%rdi)
+    je .Lh_zero
+.Lh_color_next:
+    add $64,%rdi
+    dec %ecx
+    jmp .Lh_color_cache
+.Lh_gray_cache_begin:
+    mov .Lf_cache_count(%rip),%ecx
+    cmp $FONT_CACHE_ENTRIES,%ecx
+    ja .Lh_zero
+    lea .Lf_cache(%rip),%rdi
+.Lh_gray_cache:
+    test %ecx,%ecx
+    jz .Lh_bitmap
+    cmp (%rdi),%rbx
+    jne .Lh_gray_next
+    cmp 8(%rdi),%r12d
+    jne .Lh_gray_next
+    cmp 12(%rdi),%r13d
+    jne .Lh_gray_next
+    cmp 16(%rdi),%r14d
+    je .Lh_zero
+.Lh_gray_next:
+    add $64,%rdi
+    dec %ecx
+    jmp .Lh_gray_cache
+.Lh_bitmap:
+    call .Lb_cbdt_locate
+    cmp $-2,%rax
+    je .Lh_sbix
+    test %rax,%rax
+    js .Lh_zero
+    # The CBLC format is available without reading the CBDT payload header.
+    mov .Lb_image_format(%rip),%eax
+    mov %r9,%rcx
+    sub %rdx,%rcx
+    cmp $17,%eax
+    je .Lh_cbdt17
+    cmp $18,%eax
+    je .Lh_cbdt18
+    cmp $19,%eax
+    jne .Lh_zero
+    mov .Lb_index_format(%rip),%eax
+    cmp $2,%eax
+    je .Lh_cbdt19
+    cmp $5,%eax
+    jne .Lh_zero
+.Lh_cbdt19:
+    cmp $4,%rcx
+    jb .Lh_zero
+    jmp .Lh_cbdt_advice
+.Lh_cbdt17:
+    cmp $9,%rcx
+    jb .Lh_zero
+    jmp .Lh_cbdt_advice
+.Lh_cbdt18:
+    cmp $12,%rcx
+    jb .Lh_zero
+.Lh_cbdt_advice:
+    mov %rdx,%rax
+    mov %rcx,%rdx
+    jmp .Lh_advice
+.Lh_sbix:
+    call .Lb_sbix_locate
+    cmp $-2,%rax
+    je .Lh_outline
+    test %rax,%rax
+    js .Lh_zero
+    # This exact record includes the header needed to distinguish PNG/dupe.
+    # A dupe's later target is not followed or prefetched by the hint path.
+    mov %rdi,%rax
+    mov %r9d,%edx
+    jmp .Lh_advice
+.Lh_outline:
+    cmpq $0,F_GLYF(%rbx)
+    je .Lh_cff
+    mov %rbx,%rdi
+    mov %r12d,%esi
+    call .Lf_glyph_span
+    test %rax,%rax
+    js .Lh_zero
+    jmp .Lh_advice
+.Lh_cff:
+    cmpl $1,F_CFF_READY(%rbx)
+    jne .Lh_zero
+    mov F_CFF(%rbx),%rdi
+    test %rdi,%rdi
+    jz .Lh_zero
+    mov F_CFF+8(%rbx),%rsi
+    add %rdi,%rsi
+    jc .Lh_zero
+    mov F_CHARSTRINGS(%rbx),%rax
+    cmp %rdi,%rax
+    jb .Lh_zero
+    cmp %rsi,%rax
+    jae .Lh_zero
+    mov %rax,%rdi
+    mov %r12d,%edx
+    call .Lc_index
+    test %rax,%rax
+    js .Lh_zero
+    cmp F_GLYPHS(%rbx),%r9d
+    jne .Lh_zero
+    mov %rcx,%rdx
+.Lh_advice:
+    test %rdx,%rdx
+    jz .Lh_zero
+    mov F_DATA(%rbx),%rdi
+    cmp %rdi,%rax
+    jb .Lh_zero
+    mov %rax,%rsi
+    add %rdx,%rsi
+    jc .Lh_zero
+    mov F_SIZE(%rbx),%rcx
+    add %rdi,%rcx
+    jc .Lh_zero
+    cmp %rcx,%rsi
+    ja .Lh_zero
+    mov %rax,%rdi
+    and $-4096,%rdi
+    add $4095,%rsi
+    jc .Lh_zero
+    and $-4096,%rsi
+    sub %rdi,%rsi
+    jz .Lh_zero
+    mov %rsi,%rax
+    shr $12,%rax
+    cmp %r15,%rax
+    ja .Lh_zero
+    mov $3,%edx # MADV_WILLNEED on the owned immutable mapping only.
+    mov $28,%eax
+.Lh_willneed:
+    syscall
+    test %rax,%rax
+    js .Lh_zero
+    mov %rsi,%rax
+    shr $12,%rax
+    jmp .Lh_done
+.Lh_zero:
+    xor %eax,%eax
+.Lh_done:
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %rbx
+    ret
+.Lh_zero_return:
+    xor %eax,%eax
+    ret

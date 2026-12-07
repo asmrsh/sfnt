@@ -41,3 +41,17 @@ The live-data change places raster controls, all 17 transform matrices and the s
 [The native tests](../tests/test_font.py) cover the last grayscale descriptor, all 64 face slots, the seventeenth matrix, the first and last scratch bytes, and a real failed discard on locked memory. All 14 tests passed on the development host. Separate before/after probes compared 864 complete bitmap results across TrueType, CFF, COLR, SBIX, CBDT and variation fixtures with identical output. The full terminal link verified load permissions, NX stack, and unchanged unrelated BSS page offsets.
 
 These changes do not establish a universal latency improvement. First use of an immutable mapped font can still require file reads. Application-level memory and latency must include the final process tree and visible output, as in ztty's fixed 80 by 24 benchmark.
+
+## Version 0.1.5: bounded glyph page hints
+
+`font_hint_glyph(face, glyph, pixels, style, foreground, max_pages)` issues best-effort page advice for a final shaped glyph. The [implementation](../src/font.s) checks the glyph record's byte range against the face's owned immutable snapshot and accepts its entire enclosing page range only when it fits `max_pages` 4,096-byte pages. It returns the page count when advice succeeds. A matching existing raster-cache entry, unsupported or invalid input, an empty or over-budget range, or advice failure returns zero.
+
+The call may change shared locator scratch, so it must run between serialized font operations. It does not open source files, allocate bitmap storage, publish cache entries, or change open faces, cached descriptors or pixel bytes. Existing APIs and all face, cache and format capacities remain available; the [public header](../include/sfnt/font.inc) documents the new call.
+
+The supported hints cover a TrueType glyph record, the top-level charstring of an already prepared CFF face, or a selected CBDT/sbix bitmap record including its header. Composite component records, CFF subroutines, sbix dupe targets and COLR layer graphs remain with the normal renderer. The [bitmap locators](../include/sfnt/font_bitmap.inc) are shared with that renderer, so locating a record does not require decoding its image first.
+
+The complete new function lives in `.text.font.hint`. Consumers that enumerate feature sections explicitly must include this section when linking the API. It remains a regular static-library symbol.
+
+All 18 [native font tests](../tests/test_font.py) passed on the development host. The new cases cover bounded and zero budgets, invalid inputs, source truncation, cached results, prepared CFF state, bitmap records and COLR fallback. They check that face records and cached descriptor/pixel bytes are preserved.
+
+The earlier timing table still describes 0.1.1. Span lookup can itself fault on metadata, and accepted advice does not guarantee that pages are resident when rasterization begins. Assess this optional call using both latency observed by the caller and resident memory under the actual workload.

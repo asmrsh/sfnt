@@ -39,6 +39,9 @@ class Font(unittest.TestCase):
         cls.lib.font_metrics.restype = C.c_long
         cls.lib.font_raster.argtypes = [C.c_void_p, C.c_uint, C.c_uint, C.c_uint]
         cls.lib.font_raster.restype = C.c_long
+        cls.lib.font_hint_glyph.argtypes = [C.c_void_p, C.c_uint, C.c_uint,
+                                           C.c_uint, C.c_uint, C.c_uint]
+        cls.lib.font_hint_glyph.restype = C.c_long
         cls.fixture = cls.work / "fixture.ttf"
         order = [".notdef", "space", "A"]
         glyphs = {}
@@ -86,6 +89,136 @@ class Font(unittest.TestCase):
         self.assertLessEqual(bitmap.width, 32); self.assertLessEqual(bitmap.height, 32)
         pixels = C.string_at(bitmap.data, bitmap.stride * bitmap.height)
         self.assertTrue(any(pixels)); self.assertTrue(any(0 < alpha < 255 for alpha in pixels))
+
+    def test_glyph_hint_preserves_owned_face_and_cached_pixels(self):
+        hint = self.lib.font_hint_glyph
+        before = C.string_at(self.face, 512)
+        self.fixture.write_bytes(b'')
+        self.assertGreater(hint(self.face, 2, 24, 0, 0xffffff, 8), 0)
+        self.assertEqual(C.string_at(self.face, 512), before)
+        address = self.lib.font_raster(self.face, 2, 24, 0)
+        self.assertGreater(address, 0)
+        descriptor = C.string_at(address, C.sizeof(Bitmap))
+        bitmap = Bitmap.from_address(address)
+        pixels = C.string_at(bitmap.data, bitmap.stride * bitmap.height)
+        self.assertEqual(hint(self.face, 2, 24, 0, 0x123456, 8), 0)
+        self.assertGreater(hint(self.face, 0, 32, 5, 0xffffff, 8), 0)
+        for args in ((None, 2, 24, 0, 0, 8), (self.face + 1, 2, 24, 0, 0, 8),
+                     (self.face, 3, 24, 0, 0, 8), (self.face, 2, 3, 0, 0, 8),
+                     (self.face, 2, 257, 0, 0, 8), (self.face, 0, 32, 0, 0, 0),
+                     (self.face, 1, 24, 0, 0, 8)):
+            self.assertEqual(hint(*args), 0)
+        self.assertEqual(C.string_at(self.face, 512), before)
+        self.assertEqual(C.string_at(address, len(descriptor)), descriptor)
+        self.assertEqual(C.string_at(bitmap.data, len(pixels)), pixels)
+
+    def test_glyph_hint_budget_covers_the_whole_owned_span(self):
+        from fontTools.ttLib import TTFont
+        path = self.work / 'hint-large.ttf'
+        with TTFont(self.fixture) as font:
+            pen = TTGlyphPen(None)
+            pen.moveTo((0, 0))
+            for index in range(2400):
+                pen.lineTo((600 if index & 1 else 0, (index * 37) % 700))
+            pen.closePath()
+            font['glyf']['A'] = pen.glyph()
+            font.save(path)
+        face = self.lib.font_open(bytes(path), 0)
+        self.assertGreater(face, 0)
+        try:
+            before = C.string_at(face, 512)
+            pages = self.lib.font_hint_glyph(face, 2, 24, 0, 0xffffff, 8)
+            self.assertGreater(pages, 1)
+            self.assertLessEqual(pages, 8)
+            self.assertEqual(self.lib.font_hint_glyph(face, 2, 24, 0, 0xffffff, pages - 1), 0)
+            self.assertEqual(C.string_at(face, 512), before)
+        finally:
+            self.lib.font_close(face)
+
+    def test_glyph_hint_cff_requires_prepared_face_and_keeps_its_state(self):
+        from fontTools.pens.t2CharStringPen import T2CharStringPen
+        order = ['.notdef', 'space', 'A']
+        strings = {}
+        for name in order:
+            pen = T2CharStringPen(600, None)
+            if name != 'space':
+                pen.moveTo((80, 0)); pen.lineTo((300, 700)); pen.lineTo((520, 0)); pen.closePath()
+            strings[name] = pen.getCharString()
+        font = FontBuilder(1000, isTTF=False)
+        font.setupGlyphOrder(order)
+        font.setupCharacterMap({32: 'space', 65: 'A'})
+        font.setupCFF('HintTest', {'FullName': 'Hint Test'}, strings, {})
+        font.setupHorizontalMetrics({name: (600, 0) for name in order})
+        font.setupHorizontalHeader(ascent=800, descent=-200)
+        font.setupNameTable({'familyName': 'Hint Test', 'styleName': 'Regular'})
+        font.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
+        font.setupPost(); font.setupMaxp()
+        path = self.work / 'hint-cff.otf'
+        font.save(path)
+        face = self.lib.font_open(bytes(path), 0)
+        oracle = self.lib.font_open(bytes(path), 0)
+        self.assertGreater(face, 0); self.assertGreater(oracle, 0)
+        try:
+            before = C.string_at(face, 512)
+            self.assertEqual(self.lib.font_hint_glyph(face, 2, 24, 0, 0xffffff, 8), 0)
+            self.assertEqual(C.string_at(face, 512), before)
+            self.assertGreater(self.lib.font_raster(face, 0, 24, 0), 0)
+            before = C.string_at(face, 512)
+            self.assertGreater(self.lib.font_hint_glyph(face, 2, 24, 0, 0xffffff, 8), 0)
+            self.assertEqual(C.string_at(face, 512), before)
+            self.assertEqual(self.font_result(face), self.font_result(oracle))
+        finally:
+            self.lib.font_close(oracle); self.lib.font_close(face)
+
+    def test_glyph_hint_bitmap_records_and_colr_fallback(self):
+        import struct
+        import zlib
+        from fontTools.colorLib.builder import buildCOLR, buildCPAL
+        from fontTools.ttLib import TTFont, newTable
+        from fontTools.ttLib.tables.DefaultTable import DefaultTable
+        from fontTools.ttLib.tables.sbixGlyph import Glyph
+        from fontTools.ttLib.tables.sbixStrike import Strike
+
+        def chunk(tag, payload):
+            return (struct.pack('>I', len(payload)) + tag + payload +
+                    struct.pack('>I', zlib.crc32(tag + payload)))
+        raw = (b'\x00' + bytes((255, 32, 0, 255)) * 4) * 3
+        png = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 4, 3, 8, 6, 0, 0, 0)) +
+               chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+        for kind in ('sbix', 'cbdt', 'colr'):
+            path = self.work / ('hint-' + kind + '.ttf')
+            with TTFont(self.fixture) as font:
+                if kind == 'sbix':
+                    table = newTable('sbix'); table.version = 1; table.flags = 1
+                    strike = Strike(ppem=64, resolution=96)
+                    strike.glyphs = {'A': Glyph(glyphName='A', originOffsetX=2, originOffsetY=5,
+                                               graphicType='png ', imageData=png)}
+                    table.strikes = {64: strike}; font['sbix'] = table
+                elif kind == 'cbdt':
+                    glyph = struct.pack('>BBbbBI', 3, 4, 2, 8, 64, len(png)) + png
+                    cbdt = DefaultTable('CBDT'); cbdt.data = struct.pack('>I', 0x30000) + glyph
+                    cblc = DefaultTable('CBLC')
+                    strike = struct.pack('>IIII', 56, 24, 1, 0) + bytes(24)
+                    strike += struct.pack('>HHBBBB', 2, 2, 64, 64, 32, 1)
+                    cblc.data = (struct.pack('>II', 0x30000, 1) + strike + struct.pack('>HHI', 2, 2, 8) +
+                                 struct.pack('>HHIII', 1, 17, 4, 0, len(glyph)))
+                    font['CBDT'], font['CBLC'] = cbdt, cblc
+                else:
+                    font['COLR'] = buildCOLR({'A': [('.notdef', 0)]}, version=0)
+                    font['CPAL'] = buildCPAL([[(1., 0., 0., 1.)]])
+                font.save(path)
+            face = self.lib.font_open(bytes(path), 0)
+            oracle = self.lib.font_open(bytes(path), 0)
+            self.assertGreater(face, 0); self.assertGreater(oracle, 0)
+            try:
+                before = C.string_at(face, 512)
+                pages = self.lib.font_hint_glyph(face, 2, 24, 0, 0xffffff, 8)
+                self.assertEqual(pages == 0, kind == 'colr')
+                self.assertEqual(C.string_at(face, 512), before)
+                self.assertEqual(self.font_result(face), self.font_result(oracle))
+                self.assertEqual(self.lib.font_hint_glyph(face, 2, 24, 0, 0xffffff, 8), 0)
+            finally:
+                self.lib.font_close(oracle); self.lib.font_close(face)
 
     def test_idle_trim_keeps_owned_face_cached_bitmap_and_next_raster(self):
         address=self.lib.font_raster(self.face,2,24,0)

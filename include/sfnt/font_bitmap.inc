@@ -213,6 +213,18 @@ font_glyph_variant:
 # Select the nearest strike at or above the requested pixels, otherwise largest.
 .section .text.font.bitmap,"ax",@progbits
 .Lb_cbdt:
+    sub $8,%rsp
+    call .Lb_cbdt_locate
+    add $8,%rsp
+    test %rax,%rax
+    js .Lb_locate_return
+    jmp .Lb_cbdt_payload
+.Lb_locate_return:
+    ret
+
+# Shared locator: rax=0,rdx=record start,r9=record end, or negative status.
+# It reads CBLC metadata, never the CBDT glyph payload/header.
+.Lb_cbdt_locate:
     mov F_CBLC(%rbx),%r8
     test %r8,%r8
     jz .Lb_missing
@@ -450,6 +462,9 @@ font_glyph_variant:
     add F_CBDT(%rbx),%rdx
     add F_CBDT(%rbx),%rax
     mov %rax,%r9
+    xor %eax,%eax
+    ret
+.Lb_cbdt_payload:
     mov .Lb_image_format(%rip),%eax
     cmp $17,%eax
     je 1f
@@ -495,6 +510,17 @@ font_glyph_variant:
     ret
 
 .Lb_sbix:
+    sub $8,%rsp
+    call .Lb_sbix_locate
+    add $8,%rsp
+.Lb_sbix_located:
+    test %rax,%rax
+    js .Lb_locate_return
+    jmp .Lb_sbix_payload
+
+# Shared locator: rax=0,rdi=record start,r9d=record bytes, or negative status.
+# The selected record's header is consumed only by the normal payload path.
+.Lb_sbix_locate:
     mov F_SBIX(%rbx),%r8
     test %r8,%r8
     jz .Lb_missing
@@ -547,7 +573,8 @@ font_glyph_variant:
     ja .Lb_invalid
     mov %r12d,%r11d
     mov $16,%ecx
-4:  lea 4(%r10,%r11,4),%rdi
+.Lb_sbix_record:
+    lea 4(%r10,%r11,4),%rdi
     call .Lf_u32
     mov %eax,%esi
     add $4,%rdi
@@ -564,6 +591,9 @@ font_glyph_variant:
     jb .Lb_invalid
     mov %eax,%r9d
     lea (%r10,%rsi),%rdi
+    xor %eax,%eax
+    ret
+.Lb_sbix_payload:
     mov %rdi,%r15
     call .Lf_s16
     mov %eax,.Lb_left(%rip)
@@ -583,8 +613,11 @@ font_glyph_variant:
     mov %eax,%r11d
     mov F_SBIX+8(%rbx),%r9
     dec %ecx
-    jnz 4b
-    jmp .Lb_invalid
+    jz .Lb_invalid
+    sub $8,%rsp
+    call .Lb_sbix_record
+    add $8,%rsp
+    jmp .Lb_sbix_located
 5:  sub $8,%r9d
     mov %r9d,.Lb_png_length(%rip)
     lea 8(%r15),%rax

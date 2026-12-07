@@ -8,6 +8,12 @@
 # font_trim_scratch() -> 0; best-effort release of expired outline workspace.
 # Call between public font operations, never while any font call is in flight.
 # Faces, cached descriptors/pixels, their lifetimes and capacities are preserved.
+# font_hint_glyph(face,glyph,pixels,style,foreground,max_pages) -> advised pages.
+# Best effort for final shaped glyphs; 0 means cached/unsupported/invalid/empty,
+# over budget or advice failure. No cache, bitmap or face is changed. Invoke
+# only between serialized font calls. Page hints stay inside the owned mapping.
+# CFF requires an already prepared face; only its top-level charstring is hinted.
+# Bitmap record hints include the header; sbix dupe targets/COLR are not followed.
 # font_glyph(face, Unicode scalar) -> glyph index (zero means .notdef).
 # font_metrics(face, pixels, out[16]) -> 0/error; width,height,ascent,descent.
 # font_raster(face,glyph,pixels,style) -> bitmap descriptor or -errno.
