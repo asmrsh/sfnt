@@ -1883,11 +1883,21 @@ font_raster_color:
 .Lf_sign_mask: .quad 0x8000000000000000,0
 .section .bss
 .balign 16
+.Lf_core_layout_start:
+# Face records keep their contiguous public size and capacity. Start
+# them on their own page, away from optional color-render workspace.
+.balign 4096
 .Lf_faces: .skip FONT_FACE_SIZE*FONT_MAX_FACES
+# These live controls, all 17 matrices and the first cache records
+# share one page in ordinary use. No live descriptor is invalidated.
 .Lf_cache_count: .skip 4
 .Lf_cache_used: .skip 4
 .Lf_cache_data: .skip 8
-.Lf_cache: .skip FONT_CACHE_ENTRIES*64
+.Lb_cache_data: .skip 8
+.Lb_cache_count: .skip 4
+.Lb_cache_used: .skip 4
+.Lb_foreground: .skip 4
+.balign 8
 .Lf_current_face: .skip 8
 .Lf_current_glyph: .skip 4
 .Lf_current_px: .skip 4
@@ -1903,19 +1913,30 @@ font_raster_color:
 .balign 8
 .Lf_bitmap: .skip 8
 .Lf_matrices: .skip 17*64
+.balign 64
+.Lf_cache: .skip FONT_CACHE_ENTRIES*64
+# Expired outline arrays start after a complete page boundary, so
+# scratch release cannot discard the last live cache record.
+.balign 4096
 .Lf_points: .skip FONT_MAX_POINTS*24
 .Lf_contours: .skip FONT_MAX_CONTOURS*4
 .Lf_edges: .skip FONT_MAX_EDGES*24
 .Lf_crossings: .skip FONT_MAX_EDGES*8
+# Preserve the old section-end offset within a page. Following input
+# objects shift only by whole pages when this object was page aligned.
+.set .Lf_legacy_core_bytes, FONT_FACE_SIZE*FONT_MAX_FACES+16+FONT_CACHE_ENTRIES*64+64+17*64+FONT_MAX_POINTS*24+FONT_MAX_CONTOURS*4+FONT_MAX_EDGES*32
+.set .Lf_layout_tail_padding, (.Lf_legacy_core_bytes-(.-.Lf_core_layout_start)) & 4095
+.skip .Lf_layout_tail_padding
 .section .note.GNU-stack,"",@progbits
 
 .section .text
 .globl font_trim_scratch
 # Call only between serialized public font operations. Cached descriptors,
-# pixels and faces never point into these outline work arrays. Inward rounding
+# pixels and faces never point into these outline work arrays. Matrices
+# share live cache pages and remain resident. Inward rounding
 # preserves shared boundary pages; failure only misses a memory saving.
 font_trim_scratch:
-    leaq .Lf_matrices(%rip), %rdi
+    leaq .Lf_points(%rip), %rdi
     addq $4095, %rdi
     andq $-4096, %rdi
     leaq .Lf_crossings+FONT_MAX_EDGES*8(%rip), %rsi

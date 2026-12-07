@@ -1,6 +1,6 @@
 # Bounded Unicode variation lookup and embedded color-glyph decoding.
 # Included by font.s; all table offsets are checked against the owning span.
-.section .text
+.section .text.font.variation,"ax",@progbits
 .globl font_glyph_variant
 .Lb_u24:
     movzbl (%rdi),%eax
@@ -127,6 +127,7 @@ font_glyph_variant:
 
 # rbx face,r12d gid,r13d pixels,r14d style inherited from font_raster.
 # Color bitmaps never receive synthetic bold or italic transformations.
+.section .text
 .Lb_color_raster:
     mov F_CBLC(%rbx),%rax
     or F_SBIX(%rbx),%rax
@@ -210,6 +211,7 @@ font_glyph_variant:
     ret
 
 # Select the nearest strike at or above the requested pixels, otherwise largest.
+.section .text.font.bitmap,"ax",@progbits
 .Lb_cbdt:
     mov F_CBLC(%rbx),%r8
     test %r8,%r8
@@ -878,9 +880,9 @@ font_glyph_variant:
 .section .bss
 .balign 16
 .Lb_cache: .skip 1024*64
-.Lb_cache_data: .skip 8
-.Lb_cache_count: .skip 4
-.Lb_cache_used: .skip 4
+# Cache controls live beside the outline cache. Preserve the original
+# reservation so every bitmap workspace and layer-array offset stays fixed.
+.skip 16
 .Lb_rendering: .skip 4
 .balign 8
 .Lb_face: .skip 8
@@ -920,10 +922,10 @@ font_glyph_variant:
 .Lb_sums: .skip 32
 
 .section .bss
-.Lb_foreground: .skip 4
+.skip 4 # .Lb_foreground is with the shared live raster controls.
 .Lb_cache_color: .skip 4
 
-.section .text
+.section .text.font.bitmap,"ax",@progbits
 # COLR version0 base/layer records (also retained in version1 fonts) and CPAL
 # palette0. Each layer uses the same outline rasterizer, bounded to256 layers.
 .Lb_colr:

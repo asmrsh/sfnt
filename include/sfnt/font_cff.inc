@@ -1,6 +1,6 @@
 # CFF1 INDEX/DICT reader and Type2 interpreter. Included by font.s.
 # File bounds, operand/call stacks, hint masks, and instruction work are bounded.
-.section .text
+.section .text.font.cff,"ax",@progbits
 
 # Read a 1..4-byte unsigned big-endian INDEX offset (rdi/ecx).
 .Lc_offset:

@@ -108,6 +108,81 @@ class Font(unittest.TestCase):
         self.assertGreater(result.width,0)
         self.assertTrue(any(C.string_at(result.data,result.stride*result.height)))
 
+    def test_full_grayscale_cache_retains_its_last_descriptor_across_trim(self):
+        # Empty glyphs exercise every descriptor without exhausting the pixel
+        # arena first. Three faces supply more than 2048 distinct cache keys.
+        others = [self.lib.font_open(bytes(self.fixture), 0) for _ in range(2)]
+        try:
+            self.assertTrue(all(face > 0 for face in others))
+            records = []
+            for face in [self.face, *others]:
+                for pixels in range(4, 257):
+                    for style in (0, 1, 4, 5):
+                        if len(records) == 2048:
+                            overflow = (face, pixels, style)
+                            break
+                        address = self.lib.font_raster(face, 1, pixels, style)
+                        self.assertGreater(address, 0)
+                        records.append((face, pixels, style, address,
+                                        C.string_at(address, C.sizeof(Bitmap))))
+                    else:
+                        continue
+                    break
+                else:
+                    continue
+                break
+            self.assertEqual(len(records), 2048)
+            self.assertEqual(len({row[3] for row in records}), 2048)
+            for _ in range(3):
+                self.assertEqual(self.lib.font_trim_scratch(), 0)
+                for index in (0, 1, 31, 63, 1023, 2046, 2047):
+                    face, pixels, style, address, descriptor = records[index]
+                    self.assertEqual(C.string_at(address, len(descriptor)), descriptor)
+                    self.assertEqual(self.lib.font_raster(face, 1, pixels, style), address)
+            face, pixels, style = overflow
+            self.assertEqual(self.lib.font_raster(face, 1, pixels, style), records[0][3])
+        finally:
+            for face in others:
+                if face > 0:
+                    self.lib.font_close(face)
+
+    def test_deep_composite_rejection_preserves_live_cache_after_trim(self):
+        from fontTools.ttLib import TTFont
+
+        path = self.work / 'deep-composite.ttf'
+        with TTFont(self.fixture) as font:
+            previous = 'A'
+            order = list(font.getGlyphOrder())
+            for depth in range(1, 17):
+                name = 'depth' + str(depth)
+                pen = TTGlyphPen(font['glyf'].glyphs)
+                pen.addComponent(previous, (1, 0, 0, 1, 1, 0))
+                font['glyf'][name] = pen.glyph()
+                font['hmtx'].metrics[name] = (600, 0)
+                order.append(name)
+                previous = name
+            font.setGlyphOrder(order)
+            font.save(path)
+        face = self.lib.font_open(bytes(path), 0)
+        self.assertGreater(face, 0)
+        try:
+            # Depth 15 fits; depth 16 writes the seventeenth matrix before
+            # the existing recursion guard rejects the nested outline.
+            address = self.lib.font_raster(face, order.index('depth15'), 24, 0)
+            self.assertGreater(address, 0)
+            bitmap = Bitmap.from_address(address)
+            descriptor = C.string_at(address, C.sizeof(Bitmap))
+            pixels = C.string_at(bitmap.data, bitmap.stride * bitmap.height)
+            self.assertTrue(any(pixels))
+            for _ in range(3):
+                self.assertEqual(self.lib.font_trim_scratch(), 0)
+                self.assertLess(self.lib.font_raster(face, order.index('depth16'), 24, 0), 0)
+                self.assertEqual(C.string_at(address, len(descriptor)), descriptor)
+                self.assertEqual(C.string_at(bitmap.data, len(pixels)), pixels)
+                self.assertEqual(self.lib.font_raster(face, order.index('depth15'), 24, 0), address)
+        finally:
+            self.lib.font_close(face)
+
     def test_open_snapshot_survives_source_truncation(self):
         self.fixture.write_bytes(b"")
         self.assertEqual(self.lib.font_glyph(self.face, 65), 2)

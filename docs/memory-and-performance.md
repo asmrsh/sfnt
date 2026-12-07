@@ -31,3 +31,13 @@ python3 tools/benchmark_font.py --baseline-ref v0.1.0 --rounds 9 \
 ```
 
 The raw report records source and font hashes, compiler version, CPU affinity, exact-output checks and timing ranges. Filesystems without the clone support use the bounded anonymous snapshot path, so their memory and startup results can differ.
+
+## Version 0.1.4: live state and feature sections
+
+Complete CFF, variation, and bitmap routines now have separate text sections. A consumer can keep these routines outside its common path without removing format support. Common wrappers remain available, and the ztty integration checks real linked page boundaries rather than inferring resident memory from source size.
+
+The live-data change places raster controls, all 17 transform matrices and the start of the grayscale descriptor cache together. The 64 face records remain contiguous and start at a page boundary. All 2,048 grayscale descriptors, 1,024 color descriptors and bitmap capacities remain available. `font_trim_scratch` starts at the outline point array; it leaves matrices and every live cache descriptor intact. The reserved BSS grows by 4,096 bytes to preserve subsequent objects' offsets within pages. Reserved address space is distinct from physical pages written by a running process.
+
+[The native tests](../tests/test_font.py) cover the last grayscale descriptor, all 64 face slots, the seventeenth matrix, the first and last scratch bytes, and a real failed discard on locked memory. All 14 tests passed on the development host. Separate before/after probes compared 864 complete bitmap results across TrueType, CFF, COLR, SBIX, CBDT and variation fixtures with identical output. The full terminal link verified load permissions, NX stack, and unchanged unrelated BSS page offsets.
+
+These changes do not establish a universal latency improvement. First use of an immutable mapped font can still require file reads. Application-level memory and latency must include the final process tree and visible output, as in ztty's fixed 80 by 24 benchmark.
